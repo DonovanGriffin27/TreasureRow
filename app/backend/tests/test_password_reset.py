@@ -41,7 +41,7 @@ def user():
     return [42, "test_user", "test@example.com", "old-password-hash"]
 
 
-def test_TC_FP_01_valid_reset(app, user, monkeypatch):
+def test_valid_reset(app, user, monkeypatch):
     """A valid signed token is accepted and the password is updated."""
     stored_user = user
     updated_passwords = []
@@ -73,7 +73,7 @@ def test_TC_FP_01_valid_reset(app, user, monkeypatch):
         assert stored_user[3] == updated_passwords[0]
 
 
-def test_TC_FP_02_expired_token(app, user, monkeypatch):
+def test_expired_token(app, user, monkeypatch):
     """A token older than the configured lifetime is rejected as expired."""
     monkeypatch.setattr(
         reset_service,
@@ -93,7 +93,7 @@ def test_TC_FP_02_expired_token(app, user, monkeypatch):
     assert error == "expired"
 
 
-def test_TC_FP_03_reused_token(app, user, monkeypatch):
+def test_reused_token(app, user, monkeypatch):
     """Changing the password invalidates the token that performed the reset."""
     stored_user = user
 
@@ -126,7 +126,7 @@ def test_TC_FP_03_reused_token(app, user, monkeypatch):
     assert error == "invalid"
 
 
-def test_TC_FP_04_unknown_email(app, monkeypatch):
+def test_unknown_email(app, monkeypatch):
     """An unknown email receives no email, while the route stays non-enumerating."""
     mailer = pytest.MonkeyPatch()
     try:
@@ -163,7 +163,7 @@ def test_TC_FP_04_unknown_email(app, monkeypatch):
     assert response.headers["Location"].endswith("/auth/login")
 
 
-def test_TC_FP_05_mismatched_passwords(app, client, user, monkeypatch):
+def test_mismatched_passwords(app, client, user, monkeypatch):
     """The reset route rejects a password and confirmation that do not match."""
     monkeypatch.setattr(
         auth_controller,
